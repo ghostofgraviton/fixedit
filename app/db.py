@@ -44,17 +44,11 @@ def init_db(db_path: str | None = None) -> None:
             if version in applied:
                 continue
             script = sql_file.read_text(encoding="utf-8")
-            conn.execute("BEGIN IMMEDIATE;")
-            try:
-                conn.executescript(script)
-                conn.execute(
-                    "INSERT INTO schema_migrations (version) VALUES (?)",
-                    (version,),
-                )
-                conn.execute("COMMIT;")
-            except Exception:
-                conn.execute("ROLLBACK;")
-                raise
+            conn.executescript(script)
+            conn.execute(
+                "INSERT INTO schema_migrations (version) VALUES (?)",
+                (version,),
+            )
     finally:
         conn.close()
 
