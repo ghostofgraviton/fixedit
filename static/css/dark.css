@@ -1,41 +1,41 @@
 html.dark {
   color-scheme: dark;
-  background: #121015;
+  background: #131018;
 }
 
 html.dark body {
-  background-color: #121015;
-  color: #f3eff5;
+  background-color: #131018;
+  color: #f4eff6;
 }
 
 html.dark body::before {
-  background-image: radial-gradient(rgba(242, 122, 36, 0.12) 1.15px, transparent 1.15px);
+  background-image: radial-gradient(rgba(136, 158, 179, 0.14) 1.15px, transparent 1.15px);
 }
 
 html.dark #mainMenuBg {
-  opacity: 0.28;
+  opacity: 0.22;
 }
 
 html.dark h1, html.dark h2, html.dark h3, html.dark h4 {
-  color: #f6f2f8;
+  color: #f8f4fa;
 }
 
-html.dark .c-fixed { color: #b56fb0; }
-html.dark .c-it { color: #ef6a58; }
+html.dark .c-fixed { color: #c784c2; }
+html.dark .c-it { color: #e87266; }
 
 html.dark .bg-paths-canvas {
-  color: #b56fb0;
+  color: #889eb3;
 }
 
 html.dark .ink-hero-root,
 html.dark #login,
 html.dark .hero-to-login-curtain {
-  background-color: #121015;
-  color: #f3eff5;
+  background-color: #131018;
+  color: #f4eff6;
 }
 
 html.dark .ink-hero-desc {
-  color: #e6e0ee;
+  color: #ebe5f2;
 }
 
 html.dark .ink-hero-copy,
@@ -48,12 +48,13 @@ html.dark .rail-title,
 html.dark .field-hint,
 html.dark .rcpt-meta,
 html.dark .rcpt-foot,
-html.dark .receipt-dock-footer {
-  color: #b8b0c2;
+html.dark .receipt-dock-footer,
+html.dark .btn.ghost {
+  color: #c2b8cf;
 }
 
 html.dark .hero-corner-credit {
-  color: rgba(243, 239, 245, 0.22);
+  color: rgba(244, 239, 246, 0.24);
 }
 
 html.dark header.topbar,
@@ -73,14 +74,35 @@ html.dark .login-card,
 html.dark .ink-hero-badge,
 html.dark .ink-hero-hint-btn,
 html.dark .receipt-dock,
-html.dark .receipt-housing,
 html.dark .receipt-sheet,
 html.dark .toast,
 html.dark .vote-pill,
 html.dark .stc-thumb {
-  background: #1c1822;
-  color: #f3eff5;
-  border-color: rgba(255, 255, 255, 0.14);
+  background: #1c1824;
+  color: #f4eff6;
+  border-color: rgba(136, 158, 179, 0.22);
+}
+
+html.dark .receipt-housing {
+  background: linear-gradient(180deg, #252030 0%, #191521 100%);
+  border-bottom-color: rgba(136, 158, 179, 0.28);
+}
+
+html.dark .receipt-housing-slot {
+  background: #0d0b10;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+html.dark .btn:hover,
+html.dark .btn.ghost:hover {
+  background: #2a2436;
+  color: #ffffff;
+  border-color: rgba(136, 158, 179, 0.38);
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #978da6;
 }
 
 html.dark .ticket-card.is-closed,
@@ -90,17 +112,87 @@ html.dark .composer-box,
 html.dark .acc-count-box,
 html.dark .swipe-tablist,
 html.dark .swipe-stage,
-html.dark .tag-pill,
 html.dark .account-pill,
 html.dark .login-form input,
 html.dark .closed-note,
 html.dark .receipt-printer-card,
 html.dark .rcpt-title-box,
 html.dark table.users-table th,
-html.dark .stc-track {
-  background: #241f2d;
-  color: #f3eff5;
-  border-color: rgba(255, 255, 255, 0.12);
+html.dark .stc-track,
+html.dark code {
+  background: #241f30;
+  color: #f4eff6;
+  border-color: rgba(136, 158, 179, 0.2);
+}
+
+html.dark .rail-item {
+  color: #ede7f5;
+}
+
+html.dark .rail-item:hover {
+  background: #2b2438;
+  color: #ffffff;
+}
+
+html.dark .rail-item.active {
+  background: #783473;
+  border-color: #b56fb0;
+  color: #fffdf9;
+}
+
+html.dark .rail-item.active.tag-mode {
+  background: #223040;
+  border-color: #7c98b3;
+  color: #d6e4f0;
+}
+
+html.dark .rail-cnt,
+html.dark .seg-cnt {
+  background: #322b42;
+  color: #dfd7ea;
+}
+
+html.dark .rail-item.active .rail-cnt {
+  background: rgba(255, 253, 249, 0.22);
+  color: #fffdf9;
+}
+
+html.dark .rail-item.active.tag-mode .rail-cnt {
+  background: #6c88a3;
+  color: #fffdf9;
+}
+
+html.dark .tag-pill {
+  background: #272234;
+  color: #f2edf8;
+  border-color: rgba(136, 158, 179, 0.24);
+}
+
+html.dark .tag-pill:hover {
+  background: #352d47;
+  border-color: #c784c2;
+  color: #ffffff;
+}
+
+html.dark .tag-pill.pick.selected {
+  background: #783473;
+  border-color: #c784c2;
+  color: #fffdf9;
+}
+
+html.dark .active-tag-strip {
+  background: #1e2a38;
+  border-color: rgba(136, 158, 179, 0.36);
+  color: #cfe0f0;
+}
+
+html.dark .swipe-tab-btn {
+  color: #c3b9d0;
+}
+
+html.dark .swipe-tab-btn:hover,
+html.dark .swipe-tab-btn[aria-selected="true"] {
+  color: #ffffff;
 }
 
 html.dark .acc-menu-btn,
@@ -111,79 +203,151 @@ html.dark .ticket-title,
 html.dark .author-tag,
 html.dark .rcpt-row .v,
 html.dark .receipt-paper-body {
-  color: #f6f2f8;
+  color: #f8f4fa;
 }
 
 html.dark .acc-menu-btn:hover,
 html.dark .acc-status-btn:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(136, 158, 179, 0.12);
+  color: #ffffff;
 }
 
 html.dark .comment-card.solution {
-  background: #173438;
-  border-color: #369da2;
+  background: #1d2938;
+  border-color: #7894b0;
 }
 
 html.dark .status-chip.open {
-  background: #173438;
-  color: #8ee0e3;
-  border-color: rgba(142, 224, 227, 0.35);
+  background: #1e2a38;
+  color: #bdd2e6;
+  border-color: rgba(136, 158, 179, 0.35);
 }
 
 html.dark .status-chip.closed {
-  background: #2a2633;
-  color: #b8b0c2;
-  border-color: rgba(255, 255, 255, 0.14);
+  background: #282433;
+  color: #c2b8cf;
+  border-color: rgba(136, 158, 179, 0.2);
 }
 
 html.dark .similar-box {
-  background: #332214;
-  border-color: rgba(242, 122, 36, 0.45);
+  background: #2c2033;
+  border-color: rgba(199, 132, 194, 0.35);
 }
 
 html.dark .login-error,
 html.dark .toast.bad {
-  background: #381420;
-  border-color: #d9486b;
-  color: #ffd6e0;
+  background: #38171c;
+  border-color: #d96b5e;
+  color: #ffd9d4;
 }
 
 html.dark .toast.warn {
-  background: #362211;
-  color: #ffe2c4;
+  background: #2c1e33;
+  color: #f2d8f0;
 }
 
 html.dark .btn.primary {
-  background: var(--crimson);
-  border-color: var(--crimson-deep);
-  color: #ffffff;
+  background: var(--jasper);
+  border-color: var(--jasper-deep);
+  color: #fffdf9;
 }
 
 html.dark .btn.plum,
 html.dark .ink-hero-login-btn {
-  background: #7b3576;
+  background: #783473;
   border-color: #461743;
-  color: #ffffff;
-}
-
-html.dark .rail-item.active {
-  background: #7b3576;
-  color: #ffffff;
+  color: #fffdf9;
 }
 
 html.dark .uid-badge {
   background: #2b2436;
-  color: #e8b6e4;
-  border-color: rgba(232, 182, 228, 0.28);
+  color: #e4b5e0;
+  border-color: rgba(228, 181, 224, 0.28);
 }
 
 html.dark .sub-metric {
-  background: #2d2738;
-  color: #cfc7da;
+  background: #263140;
+  color: #c7d9eb;
 }
 
-html.dark .save-strip.teal  { --ss-bg: #2a8a8f; }
-html.dark .save-strip.amber { --ss-bg: #d99a1c; }
-html.dark .save-strip.rose  { --ss-bg: #c63a5e; }
-html.dark .save-strip.sage  { --ss-bg: #4f9a6d; }
-html.dark .save-strip.slate { --ss-bg: #747870; }
+html.dark .save-strip.teal  { --ss-bg: #6b87a3; }
+html.dark .save-strip.amber { --ss-bg: #8c4586; }
+html.dark .save-strip.rose  { --ss-bg: #c94538; }
+html.dark .save-strip.sage  { --ss-bg: #557391; }
+html.dark .save-strip.slate { --ss-bg: #676073; }
+
+html.dark .hub-action-card {
+  background: #1c1824;
+  color: #f4eff6;
+  border-color: rgba(136, 158, 179, 0.22);
+}
+
+html.dark .hub-action-card:hover {
+  background: #241f30;
+  border-color: #c784c2;
+}
+
+html.dark .hub-card-copy strong {
+  color: #f8f4fa;
+}
+
+html.dark .hub-card-copy span {
+  color: #c2b8cf;
+}
+
+html.dark .pill-status-dot {
+  border-color: #1c1824;
+}
+
+html.dark .hub-stat-tile,
+html.dark .hub-quick-tags {
+  background: #1c1824;
+  border-color: rgba(136, 158, 179, 0.22);
+}
+
+html.dark .hub-stat-tile .val { color: #d696d1; }
+html.dark .hub-stat-tile.open-tile .val { color: #eb7a6e; }
+html.dark .hub-stat-tile.resolved-tile .val { color: #b8cfe6; }
+html.dark .hub-quick-tags-label { color: #b8cfe6; }
+
+html.dark .dot-logo {
+  color: #c784c2;
+}
+
+html.dark #mainMenuBg::after {
+  background: linear-gradient(
+    180deg,
+    rgba(19, 16, 24, 0.46) 0%,
+    rgba(19, 16, 24, 0.36) 55%,
+    rgba(19, 16, 24, 0.50) 100%
+  );
+}
+
+html.dark .ink-hero-png-bg::after {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(19, 16, 24, 0.64) 0%,
+    rgba(19, 16, 24, 0.88) 75%
+  );
+}
+
+html.dark .ink-hero-photo-bg {
+  opacity: 0.44;
+  filter: blur(3px) saturate(0.92);
+}
+
+html.dark .ink-hero-photo-bg::after {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(19, 16, 24, 0.56) 0%,
+    rgba(19, 16, 24, 0.84) 78%
+  );
+}
+
+html.dark .ink-hero-headline {
+  color: #f8f4fa;
+}
+
+html.dark .hero-editorial-stage .ink-hero-copy {
+  color: #cfc6dc;
+}

@@ -78,6 +78,7 @@ export async function renderUsersView() {
               <th>Name</th>
               <th>Raised</th>
               <th>Watched</th>
+              <th>Presence</th>
               <th>Status</th>
               <th>Actions</th>
             </tr>
@@ -90,6 +91,12 @@ export async function renderUsersView() {
                 <td>${esc(u.name || '—')}</td>
                 <td class="mono">${u.raised_count}</td>
                 <td class="mono">${u.subscribed_count}</td>
+                <td>${(() => {
+                  const p = (u.roll === S.user?.roll ? S.status : 'online') || 'online';
+                  const dotColor = p === 'away' ? '#e0a818' : p === 'busy' ? '#d63e32' : '#22a05a';
+                  const lbl = p === 'away' ? 'Away' : p === 'busy' ? 'Busy' : 'Online';
+                  return `<span class="mono" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;"><i style="width:8px;height:8px;border-radius:50%;background:${dotColor};display:inline-block;"></i>${lbl}</span>`;
+                })()}</td>
                 <td>${u.role === 'student' && u.banned ? `<span class="prio-chip urgent">Banned</span>` : `<span class="status-chip open">Active</span>`}</td>
                 <td style="display:flex;gap:6px;flex-wrap:wrap;">
                   ${u.role === 'student' ? `

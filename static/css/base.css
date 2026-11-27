@@ -32,15 +32,31 @@ body::before {
 
 #mainMenuBg {
   position: fixed;
-  inset: -14px;
+  inset: -16px;
   z-index: 0;
   pointer-events: none;
   background-size: cover;
-  background-position: center bottom;
+  background-position: center;
   background-repeat: no-repeat;
-  opacity: 0.55;
-  filter: blur(var(--bg-blur, 2.5px));
+  opacity: 0.72;
+  filter: blur(var(--bg-blur, 3px)) saturate(0.98);
   display: none;
+}
+
+#mainMenuBg.is-active {
+  display: block;
+}
+
+#mainMenuBg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(246, 242, 232, 0.44) 0%,
+    rgba(246, 242, 232, 0.34) 55%,
+    rgba(246, 242, 232, 0.48) 100%
+  );
 }
 
 body.has-menu-bg {
@@ -122,13 +138,13 @@ svg.ic {
   gap: 7px;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 2px 0 rgba(36, 25, 29, 0.07);
+  box-shadow: 0 2px 0 rgba(35, 24, 32, 0.07);
   transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast), box-shadow var(--t-fast);
 }
 
 .btn:hover {
   background: var(--oat-soft);
-  border-color: var(--stone-deep);
+  border-color: var(--greyblue);
 }
 
 .btn:active {
@@ -144,44 +160,44 @@ select:focus-visible,
 .account-pill:focus-visible,
 .brand-home:focus-visible,
 .ticket-card:focus-visible {
-  outline: 2.5px solid var(--aqua-deep);
+  outline: 2.5px solid var(--greyblue);
   outline-offset: 2px;
 }
 
 .btn.primary {
-  background: var(--crimson);
-  border-color: var(--crimson-deep);
-  color: #ffffff;
+  background: var(--jasper);
+  border-color: var(--jasper-deep);
+  color: #fffdf9;
   font-weight: 600;
-  box-shadow: 0 3px 0 var(--crimson-deep);
+  box-shadow: 0 3px 0 var(--jasper-deep);
 }
 
 .btn.primary:hover {
-  background: #921b3b;
+  background: #b53a2e;
 }
 
 .btn.aqua {
-  background: var(--aqua);
-  border-color: var(--aqua-deep);
-  color: #103235;
+  background: var(--greyblue-soft);
+  border-color: var(--greyblue);
+  color: var(--greyblue-deep);
   font-weight: 600;
-  box-shadow: 0 3px 0 rgba(27, 110, 114, 0.35);
+  box-shadow: 0 3px 0 rgba(57, 78, 99, 0.24);
 }
 
 .btn.aqua:hover {
-  background: #67c1c5;
+  background: #d3e1ed;
 }
 
 .btn.danger {
   background: var(--paper);
-  border-color: rgba(167, 33, 68, 0.45);
-  color: var(--crimson);
+  border-color: rgba(201, 69, 56, 0.45);
+  color: var(--jasper);
 }
 
 .btn.danger:hover {
-  background: var(--crimson);
-  border-color: var(--crimson-deep);
-  color: #ffffff;
+  background: var(--jasper);
+  border-color: var(--jasper-deep);
+  color: #fffdf9;
 }
 
 .btn.ghost {
@@ -192,7 +208,7 @@ select:focus-visible,
 }
 
 .btn.ghost:hover {
-  background: rgba(161, 163, 154, 0.18);
+  background: var(--greyblue-soft);
   color: var(--ink);
 }
 
@@ -237,13 +253,13 @@ textarea {
 }
 
 input::placeholder, textarea::placeholder {
-  color: #7d7a72;
+  color: #7d7982;
 }
 
 input:focus, textarea:focus, select:focus {
   outline: none;
   border-color: var(--plum);
-  box-shadow: 0 0 0 3px rgba(242, 122, 36, 0.28);
+  box-shadow: 0 0 0 3px rgba(88, 113, 138, 0.22);
   background: var(--paper);
 }
 
@@ -276,7 +292,7 @@ label.f-label:first-child {
 
 .hr-soft {
   border: 0;
-  border-top: 1.5px solid rgba(161, 163, 154, 0.35);
+  border-top: 1.5px solid var(--line);
   margin: 24px 0;
 }
 
@@ -303,4 +319,10 @@ label.f-label:first-child {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+#app {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
 }

@@ -10,8 +10,8 @@ const CC_MAX_SPEED = 4;
 const CC_BEND_MIN = CC_LINK * 1.9;
 const CC_BEND_STIFFNESS = 0.8;
 const CC_ITER = 12;
-const CC_CLICK_PULL = 18;
-const CC_MAX_STRETCH = 30;
+const CC_PULL_THRESHOLD = 22;
+const CC_MAX_STRETCH = 36;
 const CC_REST_EPS = 0.015;
 const CC_REST_STEPS = 24;
 
@@ -67,15 +67,15 @@ export function mountCornerPullCord(onPullToggle) {
   const isDark = document.documentElement.classList.contains('dark');
 
   host.innerHTML = `
-    <svg class="corner-cord-svg" id="ccSvg" viewBox="0 0 ${CC_W} ${CC_H}" width="${CC_W}" height="${CC_H}" aria-label="Pull cord to toggle dark and light mode">
+    <svg class="corner-cord-svg" id="ccSvg" viewBox="0 0 ${CC_W} ${CC_H}" width="${CC_W}" height="${CC_H}" role="button" tabindex="0" aria-label="Pull cord to toggle light and dark mode">
       <line x1="${CC_ANCHOR.x}" y1="0" x2="${CC_ANCHOR.x}" y2="12" stroke="var(--stone-deep)" stroke-width="1.5"/>
-      <path d="M${CC_ANCHOR.x - 10} 12 h20 l8 12 h-36 z" fill="${isDark ? '#7b3576' : 'var(--plum)'}"/>
+      <path d="M${CC_ANCHOR.x - 10} 12 h20 l8 12 h-36 z" fill="${isDark ? '#7b3576' : '#5b2556'}"/>
       <circle id="ccBulb" cx="${CC_ANCHOR.x}" cy="24" r="4.5" fill="${isDark ? '#71717a' : '#fbbf24'}"/>
-      <path id="ccLine" d="${restD}" fill="none" stroke="${isDark ? '#b56fb0' : 'var(--plum)'}" stroke-linecap="round" stroke-width="1.75"/>
-      <path id="ccHit" d="${restD}" fill="none" stroke="transparent" stroke-width="20" style="cursor:grab;"/>
-      <g id="ccBead" transform="translate(${CC_ANCHOR.x} ${CC_ANCHOR.y + CC_LINKS * CC_LINK})" style="cursor:grab;">
-        <circle fill="transparent" r="18"/>
-        <rect id="ccBeadRect" x="-5" y="0" width="10" height="16" rx="5" fill="${isDark ? '#f27a24' : '#5b2556'}"/>
+      <path id="ccLine" d="${restD}" fill="none" stroke="${isDark ? '#b56fb0' : '#5b2556'}" stroke-linecap="round" stroke-width="2"/>
+      <path id="ccHit" d="${restD}" fill="none" stroke="transparent" stroke-width="24" style="cursor:pointer;"/>
+      <g id="ccBead" transform="translate(${CC_ANCHOR.x} ${CC_ANCHOR.y + CC_LINKS * CC_LINK})" style="cursor:pointer;">
+        <circle fill="transparent" r="20"/>
+        <rect id="ccBeadRect" x="-5.5" y="0" width="11" height="17" rx="5.5" fill="${isDark ? '#f27a24' : '#5b2556'}"/>
       </g>
     </svg>`;
 
@@ -97,10 +97,11 @@ export function mountCornerPullCord(onPullToggle) {
     last: 0,
     carry: 0,
     still: 0,
-    held: -1,
-    targetX: 0,
-    targetY: 0,
-    armed: true,
+    held: false,
+    startClientY: 0,
+    startBeadY: rest.ys[CC_LINKS],
+    dragMoved: 0,
+    toggledThisPull: false,
   };
 
   const syncVisuals = () => {
@@ -119,10 +120,17 @@ export function mountCornerPullCord(onPullToggle) {
     beadEl?.setAttribute('transform', `translate(${s.xs[n].toFixed(2)} ${s.ys[n].toFixed(2)}) rotate(${(-ang).toFixed(2)})`);
   };
 
+  const triggerToggle = () => {
+    if (s.toggledThisPull) return;
+    s.toggledThisPull = true;
+    onPullToggle?.();
+    syncVisuals();
+  };
+
   const stepSim = () => {
     const { xs, ys, pxs, pys } = s;
     for (let i = 1; i <= CC_LINKS; i++) {
-      if (i === s.held) continue;
+      if (s.held && i === CC_LINKS) continue;
       let vx = (xs[i] - pxs[i]) * CC_DAMPING;
       let vy = (ys[i] - pys[i]) * CC_DAMPING;
       const sp = Math.hypot(vx, vy);
@@ -135,21 +143,17 @@ export function mountCornerPullCord(onPullToggle) {
       xs[i] += vx;
       ys[i] += vy + CC_GRAVITY * CC_STEP * CC_STEP;
     }
-    if (s.held >= 0) {
-      xs[s.held] = s.targetX;
-      ys[s.held] = s.targetY;
-    }
     for (let k = 0; k < CC_ITER; k++) {
       xs[0] = CC_ANCHOR.x;
       ys[0] = CC_ANCHOR.y;
-      for (let i = 0; i < CC_LINKS; i++) ccRelax(xs, ys, s.held, i, i + 1, CC_LINK, false);
-      for (let i = 0; i + 2 <= CC_LINKS; i++) ccRelax(xs, ys, s.held, i, i + 2, CC_BEND_MIN, true);
+      for (let i = 0; i < CC_LINKS; i++) ccRelax(xs, ys, s.held ? CC_LINKS : -1, i, i + 1, CC_LINK, false);
+      for (let i = 0; i + 2 <= CC_LINKS; i++) ccRelax(xs, ys, s.held ? CC_LINKS : -1, i, i + 2, CC_BEND_MIN, true);
     }
     let moved = 0;
     for (let i = 1; i <= CC_LINKS; i++) {
       moved = Math.max(moved, Math.hypot(xs[i] - pxs[i], ys[i] - pys[i]));
     }
-    if (moved < CC_REST_EPS && s.held < 0) s.still++;
+    if (moved < CC_REST_EPS && !s.held) s.still++;
     else s.still = 0;
   };
 
@@ -175,70 +179,64 @@ export function mountCornerPullCord(onPullToggle) {
     if (!s.raf) s.raf = requestAnimationFrame(tick);
   };
 
-  const toSvgPt = ev => {
-    const pt = svgEl?.createSVGPoint();
-    if (!pt || !svgEl) return { x: CC_ANCHOR.x, y: CC_ANCHOR.y };
-    pt.x = ev.clientX;
-    pt.y = ev.clientY;
-    const m = svgEl.getScreenCTM()?.inverse();
-    const out = m ? pt.matrixTransform(m) : pt;
-    return { x: out.x, y: out.y };
-  };
-
-  const release = () => {
-    if (s.held < 0) return;
-    s.held = -1;
-    wake();
-  };
-
-  const onBeadDown = ev => {
+  const beginPull = ev => {
     if (ev.pointerType === 'mouse' && ev.button !== 0) return;
     ev.stopPropagation();
-    const p = toSvgPt(ev);
-    s.held = CC_LINKS;
-    s.targetX = p.x;
-    s.targetY = p.y;
-    s.armed = true;
+    s.held = true;
+    s.toggledThisPull = false;
+    s.dragMoved = 0;
+    s.startClientY = ev.clientY;
+    s.startBeadY = s.ys[CC_LINKS];
     beadEl?.setPointerCapture?.(ev.pointerId);
     wake();
   };
 
-  const onBeadMove = ev => {
-    if (s.held < 0) return;
-    const p = toSvgPt(ev);
-    const dy = p.y - CC_ANCHOR.y;
-    if (dy > CC_MAX_STRETCH) {
-      const scale = CC_MAX_STRETCH / dy;
-      s.targetX = CC_ANCHOR.x + (p.x - CC_ANCHOR.x) * scale;
-      s.targetY = CC_ANCHOR.y + CC_MAX_STRETCH;
-    } else {
-      s.targetX = p.x;
-      s.targetY = p.y;
-    }
-    if (s.armed && s.targetY - rest.ys[CC_LINKS] >= CC_CLICK_PULL) {
-      s.armed = false;
-      onPullToggle?.();
-      syncVisuals();
+  const movePull = ev => {
+    if (!s.held) return;
+    const dy = Math.max(-8, Math.min(CC_MAX_STRETCH, ev.clientY - s.startClientY));
+    s.dragMoved = Math.max(s.dragMoved, Math.abs(dy));
+    s.xs[CC_LINKS] = CC_ANCHOR.x;
+    s.ys[CC_LINKS] = s.startBeadY + dy;
+    if (dy >= CC_PULL_THRESHOLD) {
+      triggerToggle();
     }
     wake();
   };
 
-  const onLineDown = ev => {
-    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
-    ev.stopPropagation();
-    s.ys[CC_LINKS] += CC_CLICK_PULL;
-    s.pys[CC_LINKS] = s.ys[CC_LINKS] - 2;
-    onPullToggle?.();
-    syncVisuals();
+  const endPull = ev => {
+    if (!s.held) return;
+    s.held = false;
+    // If it was a quick click/tap without dragging past threshold, toggle on release
+    if (!s.toggledThisPull && s.dragMoved < 8) {
+      s.ys[CC_LINKS] = Math.min(s.ys[CC_LINKS] + 18, rest.ys[CC_LINKS] + CC_MAX_STRETCH);
+      s.pys[CC_LINKS] = s.ys[CC_LINKS] - 2.5;
+      triggerToggle();
+    }
+    s.toggledThisPull = false;
     wake();
   };
 
-  beadEl?.addEventListener('pointerdown', onBeadDown);
-  beadEl?.addEventListener('pointermove', onBeadMove);
-  beadEl?.addEventListener('pointerup', release);
-  beadEl?.addEventListener('pointercancel', release);
-  beadEl?.addEventListener('lostpointercapture', release);
-  hitEl?.addEventListener('pointerdown', onLineDown);
+  const onKeyDown = ev => {
+    if (ev.key === 'Enter' || ev.key === ' ') {
+      ev.preventDefault();
+      s.ys[CC_LINKS] += 18;
+      s.pys[CC_LINKS] = s.ys[CC_LINKS] - 2.5;
+      s.toggledThisPull = false;
+      triggerToggle();
+      wake();
+    }
+  };
+
+  beadEl?.addEventListener('pointerdown', beginPull);
+  beadEl?.addEventListener('pointermove', movePull);
+  beadEl?.addEventListener('pointerup', endPull);
+  beadEl?.addEventListener('pointercancel', endPull);
+  beadEl?.addEventListener('lostpointercapture', endPull);
+  hitEl?.addEventListener('pointerdown', beginPull);
+  hitEl?.addEventListener('pointermove', movePull);
+  hitEl?.addEventListener('pointerup', endPull);
+  hitEl?.addEventListener('pointercancel', endPull);
+  svgEl?.addEventListener('keydown', onKeyDown);
 
   const mo = new MutationObserver(syncVisuals);
   mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -246,12 +244,16 @@ export function mountCornerPullCord(onPullToggle) {
   return () => {
     cancelAnimationFrame(s.raf);
     mo.disconnect();
-    beadEl?.removeEventListener('pointerdown', onBeadDown);
-    beadEl?.removeEventListener('pointermove', onBeadMove);
-    beadEl?.removeEventListener('pointerup', release);
-    beadEl?.removeEventListener('pointercancel', release);
-    beadEl?.removeEventListener('lostpointercapture', release);
-    hitEl?.removeEventListener('pointerdown', onLineDown);
+    beadEl?.removeEventListener('pointerdown', beginPull);
+    beadEl?.removeEventListener('pointermove', movePull);
+    beadEl?.removeEventListener('pointerup', endPull);
+    beadEl?.removeEventListener('pointercancel', endPull);
+    beadEl?.removeEventListener('lostpointercapture', endPull);
+    hitEl?.removeEventListener('pointerdown', beginPull);
+    hitEl?.removeEventListener('pointermove', movePull);
+    hitEl?.removeEventListener('pointerup', endPull);
+    hitEl?.removeEventListener('pointercancel', endPull);
+    svgEl?.removeEventListener('keydown', onKeyDown);
     host.remove();
   };
 }

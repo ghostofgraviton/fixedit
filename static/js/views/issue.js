@@ -92,7 +92,6 @@ export async function renderIssueView(uid) {
   });
 
   const showCreatedReceipt = Boolean(S.justCreatedIssue && Number(S.justCreatedIssue.uid) === Number(issue.uid));
-  if (showCreatedReceipt) S.justCreatedIssue = null;
 
   mv.innerHTML = `
     <div id="receiptMount"></div>
@@ -148,15 +147,20 @@ export async function renderIssueView(uid) {
                     ${isAccepted ? `<span class="acc-badge">${ic('check')} Accepted answer</span>` : ''}
                   </div>
                   <p class="comment-text">${m.body ? esc(m.body) : '<span style="color:var(--ink-muted)">(empty comment)</span>'}</p>
-                  ${m.is_solution ? `
+                  ${(m.is_solution || (m.comment_no > 1 && (S.user.roll === m.roll || isAdmin) && (isOpen || isAdmin))) ? `
                     <div class="vote-row">
-                      <span class="vote-pill">${ic('up')} ${m.votes_count ?? 0} votes</span>
-                      <button type="button" class="btn sm ${m.has_voted ? 'aqua' : ''}" data-act="toggle-vote" data-c="${m.comment_no}" ${!isOpen ? 'disabled' : ''}>
-                        ${ic(m.has_voted ? 'down' : 'up')} ${m.has_voted ? 'Remove vote' : 'Vote'}
-                      </button>
-                      ${canAccept ? (isAccepted
-                        ? `<button type="button" class="btn ghost sm" data-act="clear-accept">Unaccept</button>`
-                        : `<button type="button" class="btn sm" data-act="accept" data-c="${m.comment_no}">${ic('check')} Accept solution</button>`) : ''}
+                      ${m.is_solution ? `
+                        <span class="vote-pill">${ic('up')} ${m.votes_count ?? 0} votes</span>
+                        <button type="button" class="btn sm ${m.has_voted ? 'aqua' : ''}" data-act="toggle-vote" data-c="${m.comment_no}" ${!isOpen ? 'disabled' : ''}>
+                          ${ic(m.has_voted ? 'down' : 'up')} ${m.has_voted ? 'Remove vote' : 'Vote'}
+                        </button>
+                        ${canAccept ? (isAccepted
+                          ? `<button type="button" class="btn ghost sm" data-act="clear-accept">Unaccept</button>`
+                          : `<button type="button" class="btn sm" data-act="accept" data-c="${m.comment_no}">${ic('check')} Accept solution</button>`) : ''}
+                      ` : ''}
+                      ${(m.comment_no > 1 && (S.user.roll === m.roll || isAdmin) && (isOpen || isAdmin)) ? `
+                        <button type="button" class="btn danger sm" data-act="del_comment" data-c="${m.comment_no}" style="margin-left:auto">${ic('trash')} Delete</button>
+                      ` : ''}
                     </div>` : ''}
                 </article>`;
             }).join('') : '<p style="color:var(--ink-muted);font-size:13.5px;">No comments yet. Be the first to share an update or fix.</p>'}
@@ -223,6 +227,8 @@ export async function renderIssueView(uid) {
   }
 
   if (showCreatedReceipt) {
+    S.justCreatedIssue = null;
+    if (_cleanupReceipt) { _cleanupReceipt(); _cleanupReceipt = null; }
     _cleanupReceipt = mountReceiptPrinter($('#receiptMount'), issue);
   }
 
@@ -253,6 +259,9 @@ export async function renderIssueView(uid) {
         r = await api('DELETE', `/issues/${uid}/subscribe`);
         strip = ['Unsubscribed', 'slate'];
       }
+    } else if (act === 'del_comment') {
+      r = await api('DELETE', `/issues/${uid}/comments/${btn.dataset.c}`);
+      strip = ['Comment deleted', 'rose'];
     } else if (act === 'toggle-vote') {
       const cno = btn.dataset.c;
       const commentObj = comments.find(item => String(item.comment_no) === String(cno));

@@ -87,7 +87,10 @@ def test_edit_and_delete_permissions(conn, alice, bob, admin, issue):
     assert comments.update_comment(
         conn, bob, issue["uid"], c["comment_no"], CommentUpdateRequest(body="edited!!")
     )["body"] == "edited!!"
-    comments.delete_comment(conn, admin, issue["uid"], c["comment_no"])
+    comments.delete_comment(conn, bob, issue["uid"], c["comment_no"])
+    assert all(x["comment_no"] != c["comment_no"] for x in comments.list_comments(conn, bob, issue["uid"]))
+    c2 = post(conn, bob, issue["uid"])
+    comments.delete_comment(conn, admin, issue["uid"], c2["comment_no"])
     assert conn.execute("SELECT action FROM audit_log").fetchone()[0] == "comment.delete"
 
 

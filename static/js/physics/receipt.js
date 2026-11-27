@@ -1,19 +1,19 @@
 import { S, prefersReduced, tagMeta } from '../state.js';
 import { esc, ic } from '../ui.js';
 
-const RP_SLOT_Y = 64;
+const RP_SLOT_Y = 74;
 const RP_LINE = 15;
 const RP_FEED_RATE = 34;
-const RP_LINE_PAUSE = 0.055;
-const RP_LINE_JITTER = 0.05;
+const RP_LINE_PAUSE = 0.045;
+const RP_LINE_JITTER = 0.035;
 const RP_STEP = 1 / 120;
-const RP_GRAVITY = 2600;
-const RP_DAMPING = 0.996;
-const RP_MAX_PULL = 18;
-const RP_TEAR_DRAG = 72;
-const RP_TEAR_SPEED = 900;
-const RP_GLIDE = 0.35;
-const RP_REST_EPSILON = 0.02;
+const RP_GRAVITY = 5200;
+const RP_DAMPING = 0.98;
+const RP_MAX_PULL = 12;
+const RP_TEAR_DRAG = 28;
+const RP_TEAR_SPEED = 360;
+const RP_GLIDE = 0.14;
+const RP_REST_EPSILON = 0.025;
 const RP_TOOTH = 8;
 
 const RP_BARS = [
@@ -53,12 +53,11 @@ function buildIssueReceiptHTML(issue) {
   const tagsList = Array.isArray(issue.tags) && issue.tags.length
     ? issue.tags.map(t => tagMeta(t).label).join(', ')
     : 'none';
-  const loc = [issue.block, issue.floor, issue.room].filter(Boolean).join(' · ') || 'Not specified';
   const nowStamp = new Date().toLocaleString([], {
     day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
   });
   const bodyText = (issue.body || '').trim() || '(no extra details)';
-  const subsCount = issue.subs_count ?? 1;
+  const subsCount = issue.subs_count ?? (Array.isArray(issue.subs) ? issue.subs.length : 1);
 
   return `
     <div class="receipt-paper-body">
@@ -68,18 +67,17 @@ function buildIssueReceiptHTML(issue) {
       <p aria-hidden="true" class="rcpt-rule">${'- '.repeat(36)}</p>
       <div class="rcpt-row"><span class="k">Author</span><span class="v">${esc(issue.author || S.user?.roll || 'STUDENT')}</span></div>
       <div class="rcpt-row"><span class="k">Status</span><span class="v">${esc((issue.status || 'open').toUpperCase())}</span></div>
-      <div class="rcpt-row"><span class="k">Priority</span><span class="v">${esc((issue.priority || 'normal').toUpperCase())}</span></div>
-      <div class="rcpt-row"><span class="k">Location</span><span class="v">${esc(loc)}</span></div>
       <div class="rcpt-row"><span class="k">Tags</span><span class="v">${esc(tagsList)}</span></div>
       <div class="rcpt-title-box">${esc(issue.title || 'Untitled issue')}</div>
       <div class="rcpt-row"><span class="k">Details</span><span class="v">${esc(bodyText)}</span></div>
       <p aria-hidden="true" class="rcpt-rule">${'- '.repeat(36)}</p>
+      <div class="rcpt-row"><span class="k">Auto-sub</span><span class="v">YES</span></div>
       <div class="rcpt-row"><span class="k">Watching</span><span class="v">${esc(subsCount)}</span></div>
       <div class="rcpt-total-row"><span>ISSUE ID</span><span>${esc(uidCode)}</span></div>
       <div aria-hidden="true" class="rcpt-bars">
         ${RP_BARS.map((w, idx) => `<span style="width:${w}px;background:${idx % 2 ? 'transparent' : 'currentColor'};height:100%;display:inline-block;"></span>`).join('')}
       </div>
-      <p class="rcpt-foot">Pull down or click Tear to detach slip</p>
+      <p class="rcpt-foot">Pull down lightly or click Tear off</p>
     </div>`;
 }
 
@@ -98,7 +96,8 @@ export function mountReceiptPrinter(containerEl, issueData) {
         <div class="receipt-housing" id="rpHousing">
           <div class="receipt-housing-top">
             <span class="receipt-housing-brand">
-              ${ic('tag')} <span>Ticket #${esc(String(issueData.uid).padStart(3, '0'))}</span>
+              <span class="receipt-led" aria-hidden="true"></span>
+              ${ic('tag')} <span>THERMAL SLIP · #${esc(String(issueData.uid).padStart(3, '0'))}</span>
             </span>
             <span class="receipt-housing-status" id="rpStatus" aria-live="polite">Printing…</span>
           </div>
@@ -106,7 +105,7 @@ export function mountReceiptPrinter(containerEl, issueData) {
         </div>
       </div>
       <div class="receipt-dock-footer">
-        <span>Drag the receipt down to tear it off, or keep it pinned above the ticket.</span>
+        <span>Light downward pull detaches the slip, or keep it pinned above the ticket.</span>
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn sm" id="rpTearBtn">${ic('trash')} Tear off</button>
           <button type="button" class="btn ghost sm" id="rpDismissBtn">${ic('x')} Hide</button>
@@ -126,9 +125,9 @@ export function mountReceiptPrinter(containerEl, issueData) {
   const s = {
     phase: 'idle',
     torn: false,
-    width: 0,
-    height: 0,
-    slotX: 0,
+    width: 332,
+    height: 310,
+    slotX: 280,
     cx: 0,
     cy: 0,
     pcx: 0,
@@ -159,8 +158,8 @@ export function mountReceiptPrinter(containerEl, issueData) {
   function syncStatusText() {
     if (!statusEl) return;
     if (s.phase === 'printing') statusEl.textContent = 'Printing…';
-    else if (s.phase === 'hanging') statusEl.textContent = 'Pull down to tear';
-    else if (s.phase === 'held') statusEl.textContent = 'Tearing free…';
+    else if (s.phase === 'hanging') statusEl.textContent = 'Pull to tear';
+    else if (s.phase === 'held') statusEl.textContent = 'Detached';
     else if (s.phase === 'falling') statusEl.textContent = 'Released';
     else statusEl.textContent = s.torn ? 'Detached' : 'Ready';
   }
@@ -211,9 +210,9 @@ export function mountReceiptPrinter(containerEl, issueData) {
 
   function measureSheet() {
     if (!cardEl || !paperEl) return;
-    s.width = paperEl.offsetWidth || 312;
-    s.height = paperEl.offsetHeight || 220;
-    s.slotX = (cardEl.clientWidth || 360) / 2;
+    s.width = paperEl.offsetWidth || 332;
+    s.height = Math.max(paperEl.offsetHeight || 0, 310);
+    s.slotX = (cardEl.clientWidth || 560) / 2;
   }
 
   function stepPrinting(dt) {
@@ -229,7 +228,7 @@ export function mountReceiptPrinter(containerEl, issueData) {
     }
     placeAtSlot(-s.hidden);
     if (housingEl) {
-      const buzz = s.pause > 0 ? 0 : Math.sin(performance.now() / 9) * 0.45;
+      const buzz = s.pause > 0 ? 0 : Math.sin(performance.now() / 9) * 0.35;
       housingEl.style.transform = `translate3d(${buzz.toFixed(2)}px,0,0)`;
     }
     if (s.hidden === 0 && s.feedTarget === 0) {
@@ -267,8 +266,8 @@ export function mountReceiptPrinter(containerEl, issueData) {
     s.cx += vx;
     s.cy += vy + RP_GRAVITY * RP_STEP * RP_STEP;
     s.angle += s.spin * RP_STEP;
-    s.spin *= 0.995;
-    const floor = (cardEl?.clientHeight ?? 460) + Math.hypot(s.width, s.height) / 2;
+    s.spin *= 0.988;
+    const floor = (cardEl?.clientHeight ?? 550) + Math.hypot(s.width, s.height) / 2;
     return s.cy > floor ? 0 : 1;
   }
 
@@ -293,7 +292,11 @@ export function mountReceiptPrinter(containerEl, issueData) {
       s.last = 0;
       return;
     }
-    const keepGoing = s.phase === 'printing' || s.phase === 'falling' || s.pointerId >= 0 || busy > RP_REST_EPSILON;
+    const keepGoing =
+      s.phase === 'printing' ||
+      s.phase === 'falling' ||
+      s.pointerId >= 0 ||
+      busy > RP_REST_EPSILON;
     if (keepGoing && s.visible) {
       s.raf = requestAnimationFrame(tick);
     } else {
@@ -325,7 +328,9 @@ export function mountReceiptPrinter(containerEl, issueData) {
 
   function localPt(ev) {
     const rect = cardEl?.getBoundingClientRect();
-    return rect ? { x: ev.clientX - rect.left, y: ev.clientY - rect.top } : { x: 0, y: 0 };
+    return rect
+      ? { x: ev.clientX - rect.left, y: ev.clientY - rect.top }
+      : { x: 0, y: 0 };
   }
 
   function toSheetPt(x, y) {
@@ -366,14 +371,15 @@ export function mountReceiptPrinter(containerEl, issueData) {
         s.hingeY = 0;
         s.hx = s.slotX;
         s.hy = RP_SLOT_Y + pull;
-        const reach = Math.max(s.grabY, 24);
-        const angle = -Math.atan2(pt.x - s.slotX - (s.grabX - s.width / 2), reach);
-        const [cx, cy] = hangAt(angle * 0.7);
+        const reach = Math.max(s.grabY, 70);
+        const angle = -Math.atan2((pt.x - s.slotX - (s.grabX - s.width / 2)) * 0.35, reach);
+        const clampedAngle = Math.max(-0.16, Math.min(0.16, angle * 0.35));
+        const [cx, cy] = hangAt(clampedAngle);
         s.pcx = s.cx;
         s.pcy = s.cy;
         s.cx = cx;
         s.cy = cy;
-        s.angle = angle * 0.7;
+        s.angle = clampedAngle;
       }
     } else if (s.phase === 'held') {
       s.hx = pt.x;
@@ -394,14 +400,14 @@ export function mountReceiptPrinter(containerEl, issueData) {
     if (s.phase === 'held') {
       const prevAngle = s.angle;
       stepPendulum();
-      s.spin = (s.angle - prevAngle) / RP_STEP + vx * 0.002;
-      s.pcx = s.cx - vx * RP_STEP * 0.6;
-      s.pcy = s.cy - vy * RP_STEP * 0.6;
+      s.spin = (s.angle - prevAngle) / RP_STEP + vx * 0.0005;
+      s.pcx = s.cx - vx * RP_STEP * 0.25;
+      s.pcy = s.cy - vy * RP_STEP * 0.25;
       setPhaseBoth('falling');
     } else if (s.phase === 'hanging' && vy > RP_TEAR_SPEED) {
-      s.pcx = s.cx - vx * RP_STEP * 0.5;
-      s.pcy = s.cy - vy * RP_STEP * 0.5;
-      s.spin = vx * 0.004;
+      s.pcx = s.cx - vx * RP_STEP * 0.25;
+      s.pcy = s.cy - vy * RP_STEP * 0.25;
+      s.spin = vx * 0.001;
       triggerTear(false);
     } else if (s.phase === 'hanging') {
       s.hy = RP_SLOT_Y;
@@ -417,21 +423,26 @@ export function mountReceiptPrinter(containerEl, issueData) {
   paperEl.addEventListener('pointercancel', onUp);
   paperEl.addEventListener('lostpointercapture', onUp);
 
-  const onTearClick = () => {
-    if (s.phase === 'hanging') {
-      s.spin = 1.2;
-      s.pcy = s.cy - 3;
-      triggerTear(false);
-    }
-  };
-  const onDismissClick = () => {
-    cleanup();
-  };
+  if (tearBtn) {
+    tearBtn.onclick = () => {
+      if (s.phase === 'hanging') {
+        s.spin = 0.45;
+        s.pcy = s.cy - 2;
+        triggerTear(false);
+      }
+    };
+  }
+  if (dismissBtn) {
+    dismissBtn.onclick = () => {
+      cancelAnimationFrame(s.raf);
+      s.raf = 0;
+      s.visible = false;
+      containerEl.innerHTML = '';
+    };
+  }
 
-  tearBtn?.addEventListener('click', onTearClick);
-  dismissBtn?.addEventListener('click', onDismissClick);
-
-  requestAnimationFrame(() => {
+  const startPrinter = () => {
+    if (!s.visible) return;
     measureSheet();
     s.torn = false;
     applyMask();
@@ -443,14 +454,16 @@ export function mountReceiptPrinter(containerEl, issueData) {
     }
     s.hidden = s.height;
     s.feedTarget = s.height;
-    s.pause = 0.2;
+    s.pause = 0.12;
     placeAtSlot(-s.hidden);
     drawPaper();
     setPhaseBoth('printing');
     wake();
-  });
+  };
 
-  function cleanup() {
+  requestAnimationFrame(() => requestAnimationFrame(startPrinter));
+
+  return () => {
     cancelAnimationFrame(s.raf);
     s.raf = 0;
     s.visible = false;
@@ -459,10 +472,6 @@ export function mountReceiptPrinter(containerEl, issueData) {
     paperEl?.removeEventListener('pointerup', onUp);
     paperEl?.removeEventListener('pointercancel', onUp);
     paperEl?.removeEventListener('lostpointercapture', onUp);
-    tearBtn?.removeEventListener('click', onTearClick);
-    dismissBtn?.removeEventListener('click', onDismissClick);
     if (containerEl) containerEl.innerHTML = '';
-  }
-
-  return cleanup;
+  };
 }

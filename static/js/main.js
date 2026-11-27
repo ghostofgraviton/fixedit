@@ -10,30 +10,60 @@ import { renderIssueView } from './views/issue.js';
 import { renderNewIssueView } from './views/newIssue.js';
 import { renderUsersView } from './views/users.js';
 
-export function applyThemeMode(mode) {
+export 
+function syncMenuBackgroundImage() {
+  const bg = document.getElementById('mainMenuBg');
+  if (!bg) return;
+  const isDark = document.documentElement.classList.contains('dark');
+  const showMenuBg = Boolean(S.user) && S.view !== 'hero';
+  bg.classList.toggle('is-active', showMenuBg);
+  if (!showMenuBg) {
+    bg.style.backgroundImage = '';
+    return;
+  }
+  const src = isDark ? '/static/assets/menu-dark.jpg' : '/static/assets/menu.jpg';
+  bg.style.backgroundImage = `url('${src}')`;
+}
+
+function applyThemeMode(mode) {
   const next = mode === 'dark' ? 'dark' : 'light';
   S.theme = next;
   try { localStorage.setItem('fixedit_theme', next); } catch {}
   document.documentElement.classList.toggle('dark', next === 'dark');
+  syncMenuBackgroundImage();
 }
 
 export function toggleLightDarkTheme() {
   const isDark = document.documentElement.classList.contains('dark');
   const next = isDark ? 'light' : 'dark';
-  applyThemeMode(next);
+
+  const commitTheme = () => {
+    applyThemeMode(next);
+    if (S.profileOpen) {
+      renderAccountPanel();
+    }
+  };
+
+  commitTheme();
   toast(next === 'dark' ? 'Dark mode enabled' : 'Light mode enabled', 'info');
-  if (S.profileOpen) {
-    renderAccountPanel();
-  }
+}
+
+export function animateSurface(el, distance = 7, duration = 260) {
+  if (!el || !el.animate) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  el.getAnimations().forEach(anim => anim.cancel());
+  el.animate(
+    [
+      { opacity: 0, transform: `translate3d(0, ${distance}px, 0)` },
+      { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+    ],
+    { duration, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' }
+  );
 }
 
 export function viewEnter() {
-  const mv = $('#mainView');
-  if (!mv || !mv.animate) return;
-  mv.animate(
-    [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0px)' }],
-    { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-  );
+  const target = $('#mainView') || $('#login') || $('#inkHeroRoot');
+  animateSurface(target, 7, 260);
 }
 
 export async function refreshSubscriptions() {
@@ -95,7 +125,9 @@ export function renderCurrentView() {
   }
   if (!$('#mainView')) {
     renderShell();
+  syncMenuBackgroundImage();
   }
+  syncMenuBackgroundImage();
   updateTopBadge();
   renderAccountPanel();
 
@@ -216,7 +248,10 @@ export function renderAccountPanel() {
     const b = e.target.closest('[data-st]');
     if (!b) return;
     S.status = b.dataset.st;
-    toast(`Status set to ${S.status}`, 'info');
+    try { localStorage.setItem('fixedit_status', S.status); } catch {}
+    const pillDot = $('#accountStatusDot');
+    if (pillDot) pillDot.className = `pill-status-dot ${S.status}`;
+    toast(`Presence set to ${S.status.toUpperCase()}`, 'info');
     renderAccountPanel();
   });
 
@@ -279,7 +314,10 @@ export function renderShell() {
           </button>` : ''}
         <div class="account-wrap" id="accountWrap">
           <button class="account-pill" id="accountBtn" aria-expanded="false" title="Account & settings">
-            ${avatarSVG(S.user.roll, 28)}
+            <span class="pill-avatar-wrap">
+              ${avatarSVG(S.user.roll, 28)}
+              <span class="pill-status-dot ${esc(S.status)}" id="accountStatusDot" aria-hidden="true"></span>
+            </span>
             <span class="chip-roll">${esc(S.user.roll)}</span>
             <span class="role-badge ${esc(S.user.role)}">${esc(S.user.role)}</span>
           </button>
@@ -307,7 +345,13 @@ export function renderShell() {
 
 async function bootstrap() {
   let savedTheme = 'light';
-  try { savedTheme = localStorage.getItem('fixedit_theme') || 'light'; } catch {}
+  try {
+    savedTheme = localStorage.getItem('fixedit_theme') || 'light';
+    const savedStatus = localStorage.getItem('fixedit_status');
+    if (savedStatus && ['online', 'away', 'busy'].includes(savedStatus)) {
+      S.status = savedStatus;
+    }
+  } catch {}
   applyThemeMode(savedTheme);
   mountCornerPullCord(() => toggleLightDarkTheme());
 

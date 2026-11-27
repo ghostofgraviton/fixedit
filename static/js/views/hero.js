@@ -9,22 +9,26 @@ export function renderHeroView() {
 
   $('#login').innerHTML = `
     <section class="ink-hero-root" id="inkHeroRoot" aria-label="fixedit hero">
+      <div class="ink-hero-photo-bg" id="heroBgImg" aria-hidden="true"></div>
       <div class="ink-hero-canvas-wrap" aria-hidden="true">
         <canvas class="ink-hero-canvas" id="inkHeroCanvas"></canvas>
       </div>
       <h2 class="ink-hero-fallback-title" id="inkHeroFallback" style="display:none;font-size:clamp(44px,9vw,112px);">
         ${brandWordmarkHTML('lg')}
       </h2>
-      <div class="ink-hero-overlay-content" id="inkHeroContent">
+      <div class="ink-hero-overlay-content hero-editorial-stage" id="inkHeroContent">
         <span class="ink-hero-badge">${logoSVG()} <span>Hostel Issue Desk</span></span>
+        <h1 class="ink-hero-headline">
+          Structured campus issue tracking from report to resolution.
+        </h1>
         <p class="ink-hero-desc">
-          A focused campus desk for reporting hostel repairs, tracking resolution progress, and keeping residents and wardens aligned.
+          Submit hostel maintenance, utility, and facility requests with clear status visibility, thread updates, and transparent resolution tracking for residents and administrators.
         </p>
         <p class="ink-hero-copy">
-          Log water, electricity, cleaning, or Wi-Fi tickets in seconds, follow live thread updates, and stir the ink while you wait.
+          Filter issues by status, category, or keyword, track active subscriptions, and manage accounts or resolutions from one desk.
         </p>
-        <div class="ink-hero-actions">
-          <button type="button" class="ink-hero-login-btn" id="heroLoginBtn">
+        <div class="ink-hero-actions hero-actions-centered">
+          <button type="button" class="ink-hero-login-btn hero-login-centered" id="heroLoginBtn">
             Login ${ic('arrow')}
           </button>
           <button type="button" class="ink-hero-hint-btn" id="heroDropInkBtn">
@@ -75,6 +79,17 @@ export function renderHeroView() {
     }));
     rootEl.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
   };
+
+  
+  const syncHeroBg = () => {
+    const bgEl = document.getElementById('heroBgImg');
+    if (!bgEl) return;
+    const isDark = document.documentElement.classList.contains('dark');
+    bgEl.style.backgroundImage = `url('/static/assets/${isDark ? 'hero-dark.jpg' : 'hero.jpg'}')`;
+  };
+  syncHeroBg();
+  const heroBgObserver = new MutationObserver(syncHeroBg);
+  heroBgObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
   mountInkHero($('#inkHeroRoot'), $('#inkHeroCanvas'), $('#inkHeroContent'), $('#inkHeroFallback'), 'fixedit');
 }
