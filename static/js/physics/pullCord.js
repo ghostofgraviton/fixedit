@@ -67,11 +67,11 @@ export function mountCornerPullCord(onPullToggle) {
   const isDark = document.documentElement.classList.contains('dark');
 
   host.innerHTML = `
-    <svg class="corner-cord-svg" id="ccSvg" viewBox="0 0 ${CC_W} ${CC_H}" width="${CC_W}" height="${CC_H}" aria-label="Pull cord to toggle theme">
+    <svg class="corner-cord-svg" id="ccSvg" viewBox="0 0 ${CC_W} ${CC_H}" width="${CC_W}" height="${CC_H}" aria-label="Pull cord to toggle dark and light mode">
       <line x1="${CC_ANCHOR.x}" y1="0" x2="${CC_ANCHOR.x}" y2="12" stroke="var(--stone-deep)" stroke-width="1.5"/>
-      <path d="M${CC_ANCHOR.x - 10} 12 h20 l8 12 h-36 z" fill="var(--plum)"/>
+      <path d="M${CC_ANCHOR.x - 10} 12 h20 l8 12 h-36 z" fill="${isDark ? '#7b3576' : 'var(--plum)'}"/>
       <circle id="ccBulb" cx="${CC_ANCHOR.x}" cy="24" r="4.5" fill="${isDark ? '#71717a' : '#fbbf24'}"/>
-      <path id="ccLine" d="${restD}" fill="none" stroke="var(--plum)" stroke-linecap="round" stroke-width="1.75"/>
+      <path id="ccLine" d="${restD}" fill="none" stroke="${isDark ? '#b56fb0' : 'var(--plum)'}" stroke-linecap="round" stroke-width="1.75"/>
       <path id="ccHit" d="${restD}" fill="none" stroke="transparent" stroke-width="20" style="cursor:grab;"/>
       <g id="ccBead" transform="translate(${CC_ANCHOR.x} ${CC_ANCHOR.y + CC_LINKS * CC_LINK})" style="cursor:grab;">
         <circle fill="transparent" r="18"/>
@@ -107,6 +107,7 @@ export function mountCornerPullCord(onPullToggle) {
     const dark = document.documentElement.classList.contains('dark');
     bulbEl?.setAttribute('fill', dark ? '#71717a' : '#fbbf24');
     rectEl?.setAttribute('fill', dark ? '#f27a24' : '#5b2556');
+    lineEl?.setAttribute('stroke', dark ? '#b56fb0' : '#5b2556');
   };
 
   const draw = () => {

@@ -1,7 +1,6 @@
 import { S } from '../state.js';
 import { $, brandWordmarkHTML, ic, logoSVG } from '../ui.js';
 import { mountInkHero } from '../physics/inkHero.js';
-import { cycleThemeMode } from '../main.js';
 import { renderLoginView } from './login.js';
 
 export function renderHeroView() {
@@ -10,12 +9,6 @@ export function renderHeroView() {
 
   $('#login').innerHTML = `
     <section class="ink-hero-root" id="inkHeroRoot" aria-label="fixedit hero">
-      <div style="position:fixed;top:16px;right:20px;z-index:70;display:flex;gap:8px;">
-        <button type="button" class="ink-hero-hint-btn" id="heroThemeBtn" title="Cycle theme">
-          ${ic(S.theme === 'dark' ? 'moon' : S.theme === 'light' ? 'sun' : 'monitor')}
-          <span>${S.theme}</span>
-        </button>
-      </div>
       <div class="ink-hero-canvas-wrap" aria-hidden="true">
         <canvas class="ink-hero-canvas" id="inkHeroCanvas"></canvas>
       </div>
@@ -41,8 +34,6 @@ export function renderHeroView() {
       </div>
       <div class="hero-corner-credit" aria-hidden="true">made by GEETHESHWAR<br>cgeetheshwarreddy09@gmail.com</div>
     </section>`;
-
-  $('#heroThemeBtn').onclick = () => cycleThemeMode();
 
   $('#heroLoginBtn').onclick = async () => {
     const rootEl = $('#inkHeroRoot');

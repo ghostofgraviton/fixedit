@@ -1,6 +1,7 @@
 import { api, errMsg } from '../api.js';
 import { S } from '../state.js';
 import { $, brandWordmarkHTML, esc, ic, logoSVG, spinnerSVG } from '../ui.js';
+import { mountBackgroundPaths } from '../physics/bgPaths.js';
 import { loadIssues } from './desk.js';
 import { refreshSubscriptions, renderCurrentView, renderShell } from '../main.js';
 import { renderHeroView } from './hero.js';
@@ -10,6 +11,9 @@ export function renderLoginView(errorText = '') {
   $('#root').innerHTML = '';
 
   $('#login').innerHTML = `
+    <div class="bg-paths-wrap" aria-hidden="true">
+      <canvas class="bg-paths-canvas" id="bgPathsCanvas"></canvas>
+    </div>
     <section class="login-card" id="loginCard" aria-label="Sign in to fixedit">
       <div class="login-brand">
         <div class="login-emblem-wrap">
@@ -42,7 +46,10 @@ export function renderLoginView(errorText = '') {
       </div>
     </section>`;
 
+  const cleanupPaths = mountBackgroundPaths($('#login'), $('#bgPathsCanvas'));
+
   $('#backToHeroBtn').onclick = () => {
+    cleanupPaths?.();
     S.view = 'hero';
     renderHeroView();
   };
@@ -52,6 +59,7 @@ export function renderLoginView(errorText = '') {
     const roll = ($('#rollInput')?.value || '').trim();
     const password = ($('#pwInput')?.value || '').trim();
     if (!roll || !password) {
+      cleanupPaths?.();
       return renderLoginView('Enter both your Roll / Admin ID and password.');
     }
 
@@ -63,10 +71,12 @@ export function renderLoginView(errorText = '') {
 
     const r = await api('POST', '/auth/login', { roll, password });
     if (!r.ok) {
+      cleanupPaths?.();
       renderLoginView(errMsg(r.data));
       return;
     }
 
+    cleanupPaths?.();
     S.user = r.data;
     S.view = 'desk';
     S.activeUid = null;

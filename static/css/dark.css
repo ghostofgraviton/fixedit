@@ -1,0 +1,189 @@
+html.dark {
+  color-scheme: dark;
+  background: #121015;
+}
+
+html.dark body {
+  background-color: #121015;
+  color: #f3eff5;
+}
+
+html.dark body::before {
+  background-image: radial-gradient(rgba(242, 122, 36, 0.12) 1.15px, transparent 1.15px);
+}
+
+html.dark #mainMenuBg {
+  opacity: 0.28;
+}
+
+html.dark h1, html.dark h2, html.dark h3, html.dark h4 {
+  color: #f6f2f8;
+}
+
+html.dark .c-fixed { color: #b56fb0; }
+html.dark .c-it { color: #ef6a58; }
+
+html.dark .bg-paths-canvas {
+  color: #b56fb0;
+}
+
+html.dark .ink-hero-root,
+html.dark #login,
+html.dark .hero-to-login-curtain {
+  background-color: #121015;
+  color: #f3eff5;
+}
+
+html.dark .ink-hero-desc {
+  color: #e6e0ee;
+}
+
+html.dark .ink-hero-copy,
+html.dark .login-sub,
+html.dark .ticket-meta,
+html.dark .acc-id-sub,
+html.dark .acc-fs-label,
+html.dark .login-foot,
+html.dark .rail-title,
+html.dark .field-hint,
+html.dark .rcpt-meta,
+html.dark .rcpt-foot,
+html.dark .receipt-dock-footer {
+  color: #b8b0c2;
+}
+
+html.dark .hero-corner-credit {
+  color: rgba(243, 239, 245, 0.22);
+}
+
+html.dark header.topbar,
+html.dark .rail-card,
+html.dark .control-dock,
+html.dark .ticket-card,
+html.dark .page-sheet,
+html.dark .comment-card,
+html.dark .state-card,
+html.dark .skel-card,
+html.dark .acc-surface-layer,
+html.dark .btn,
+html.dark input,
+html.dark textarea,
+html.dark select,
+html.dark .login-card,
+html.dark .ink-hero-badge,
+html.dark .ink-hero-hint-btn,
+html.dark .receipt-dock,
+html.dark .receipt-housing,
+html.dark .receipt-sheet,
+html.dark .toast,
+html.dark .vote-pill,
+html.dark .stc-thumb {
+  background: #1c1822;
+  color: #f3eff5;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+html.dark .ticket-card.is-closed,
+html.dark .sheet-bar,
+html.dark .issue-prose,
+html.dark .composer-box,
+html.dark .acc-count-box,
+html.dark .swipe-tablist,
+html.dark .swipe-stage,
+html.dark .tag-pill,
+html.dark .account-pill,
+html.dark .login-form input,
+html.dark .closed-note,
+html.dark .receipt-printer-card,
+html.dark .rcpt-title-box,
+html.dark table.users-table th,
+html.dark .stc-track {
+  background: #241f2d;
+  color: #f3eff5;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html.dark .acc-menu-btn,
+html.dark .acc-status-btn,
+html.dark .acc-id-name,
+html.dark .chip-roll,
+html.dark .ticket-title,
+html.dark .author-tag,
+html.dark .rcpt-row .v,
+html.dark .receipt-paper-body {
+  color: #f6f2f8;
+}
+
+html.dark .acc-menu-btn:hover,
+html.dark .acc-status-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html.dark .comment-card.solution {
+  background: #173438;
+  border-color: #369da2;
+}
+
+html.dark .status-chip.open {
+  background: #173438;
+  color: #8ee0e3;
+  border-color: rgba(142, 224, 227, 0.35);
+}
+
+html.dark .status-chip.closed {
+  background: #2a2633;
+  color: #b8b0c2;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+html.dark .similar-box {
+  background: #332214;
+  border-color: rgba(242, 122, 36, 0.45);
+}
+
+html.dark .login-error,
+html.dark .toast.bad {
+  background: #381420;
+  border-color: #d9486b;
+  color: #ffd6e0;
+}
+
+html.dark .toast.warn {
+  background: #362211;
+  color: #ffe2c4;
+}
+
+html.dark .btn.primary {
+  background: var(--crimson);
+  border-color: var(--crimson-deep);
+  color: #ffffff;
+}
+
+html.dark .btn.plum,
+html.dark .ink-hero-login-btn {
+  background: #7b3576;
+  border-color: #461743;
+  color: #ffffff;
+}
+
+html.dark .rail-item.active {
+  background: #7b3576;
+  color: #ffffff;
+}
+
+html.dark .uid-badge {
+  background: #2b2436;
+  color: #e8b6e4;
+  border-color: rgba(232, 182, 228, 0.28);
+}
+
+html.dark .sub-metric {
+  background: #2d2738;
+  color: #cfc7da;
+}
+
+html.dark .save-strip.teal  { --ss-bg: #2a8a8f; }
+html.dark .save-strip.amber { --ss-bg: #d99a1c; }
+html.dark .save-strip.rose  { --ss-bg: #c63a5e; }
+html.dark .save-strip.sage  { --ss-bg: #4f9a6d; }
+html.dark .save-strip.slate { --ss-bg: #747870; }

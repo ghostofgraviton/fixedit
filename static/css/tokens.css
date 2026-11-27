@@ -1,0 +1,44 @@
+:root {
+  --oat: #faf7f0;
+  --oat-deep: #ede6d8;
+  --oat-soft: #fdfbf6;
+  --paper: #ffffff;
+  --plum: #5b2556;
+  --plum-deep: #3f163c;
+  --plum-soft: #f3e6f2;
+  --tangerine: #f27a24;
+  --tangerine-deep: #c95a0d;
+  --tangerine-soft: #ffebd9;
+  --crimson: #a72144;
+  --crimson-deep: #7f1531;
+  --crimson-soft: #f8e5ea;
+  --aqua: #78cdd0;
+  --aqua-deep: #1b6e72;
+  --aqua-soft: #e3f5f5;
+  --stone: #a1a39a;
+  --stone-soft: #ecece6;
+  --stone-deep: #5e6159;
+  --jasper: #d24a3b;
+
+  --ink: #24191d;
+  --ink-muted: #5c5556;
+  --line: rgba(161, 163, 154, 0.55);
+
+  --f-disp: 'Outfit', 'Rubik', system-ui, sans-serif;
+  --f-ui: 'Rubik', -apple-system, BlinkMacSystemFont, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --r-sm: 10px;
+  --r-md: 15px;
+  --r-lg: 22px;
+  --r-xl: 30px;
+  --r-pill: 999px;
+  --ctrl-h: 40px;
+
+  --sh-card: 0 2px 0 rgba(36, 25, 29, 0.08), 0 10px 26px -14px rgba(36, 25, 29, 0.16);
+  --sh-lift: 0 4px 0 rgba(167, 33, 68, 0.16), 0 14px 30px -16px rgba(36, 25, 29, 0.22);
+  --sh-pop: 0 6px 0 rgba(36, 25, 29, 0.12), 0 20px 44px -18px rgba(36, 25, 29, 0.28);
+  --t-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --bg-blur: 2.5px;
+}

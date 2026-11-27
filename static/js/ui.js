@@ -5,13 +5,17 @@ export const $ = sel => document.querySelector(sel);
 export const enc = encodeURIComponent;
 
 export function esc(str) {
-  return String(str ?? '').replace(/[&<>"']/g, ch => ({
-    '&': '&',
-    '<': '<',
-    '>': '>',
-    '"': '"',
-    "'": ''',
-  }[ch]));
+  const amp = '&' + 'amp;';
+  const lt = '&' + 'lt;';
+  const gt = '&' + 'gt;';
+  const quot = '&' + 'quot;';
+  const apos = '&' + '#39;';
+  return String(str ?? '')
+    .replaceAll('&', amp)
+    .replaceAll('<', lt)
+    .replaceAll('>', gt)
+    .replaceAll(String.fromCharCode(34), quot)
+    .replaceAll(String.fromCharCode(39), apos);
 }
 
 const ICONS = {

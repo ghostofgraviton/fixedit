@@ -1,7 +1,7 @@
 import { api } from './api.js';
 import { S } from './state.js';
 import { applyRouteFromHash, setHash } from './router.js';
-import { $, avatarSVG, brandWordmarkHTML, esc, ic, logoSVG, toast } from './ui.js';
+import { $, avatarSVG, brandWordmarkHTML, esc, ic, logoSVG, spinnerSVG, toast } from './ui.js';
 import { mountCornerPullCord } from './physics/pullCord.js';
 import { renderHeroView } from './views/hero.js';
 import { renderLoginView } from './views/login.js';
@@ -11,24 +11,19 @@ import { renderNewIssueView } from './views/newIssue.js';
 import { renderUsersView } from './views/users.js';
 
 export function applyThemeMode(mode) {
-  S.theme = mode || 'system';
-  try { localStorage.setItem('fixedit_theme', S.theme); } catch {}
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const isDark = S.theme === 'dark' || (S.theme === 'system' && prefersDark);
-  document.documentElement.classList.toggle('dark', isDark);
+  const next = mode === 'dark' ? 'dark' : 'light';
+  S.theme = next;
+  try { localStorage.setItem('fixedit_theme', next); } catch {}
+  document.documentElement.classList.toggle('dark', next === 'dark');
 }
 
-export function cycleThemeMode() {
-  const order = ['light', 'dark', 'system'];
-  const next = order[(order.indexOf(S.theme) + 1) % order.length];
+export function toggleLightDarkTheme() {
+  const isDark = document.documentElement.classList.contains('dark');
+  const next = isDark ? 'light' : 'dark';
   applyThemeMode(next);
-  toast(`Theme: ${next}`, 'info');
-  if (S.user) {
-    renderShell();
-  } else if (S.view === 'login') {
-    renderLoginView();
-  } else {
-    renderHeroView();
+  toast(next === 'dark' ? 'Dark mode enabled' : 'Light mode enabled', 'info');
+  if (S.profileOpen) {
+    renderAccountPanel();
   }
 }
 
@@ -185,18 +180,6 @@ export function renderAccountPanel() {
             </div>
           </fieldset>
 
-          <fieldset class="acc-fieldset" aria-label="Theme">
-            <span class="acc-fs-label">Theme</span>
-            <div class="acc-theme-track" id="accThemeGroup">
-              ${['light', 'dark', 'system'].map((th, idx) => {
-                const icon = idx === 0 ? 'sun' : idx === 1 ? 'moon' : 'monitor';
-                return `<button type="button" class="acc-theme-btn" role="menuitemradio" aria-checked="${S.theme === th}" data-th="${th}" title="${th}" aria-label="${th}">
-                  ${ic(icon)}
-                </button>`;
-              }).join('')}
-            </div>
-          </fieldset>
-
           <hr class="acc-sep">
 
           <button type="button" class="acc-menu-btn" id="accTogglePwBtn">
@@ -235,13 +218,6 @@ export function renderAccountPanel() {
     S.status = b.dataset.st;
     toast(`Status set to ${S.status}`, 'info');
     renderAccountPanel();
-  });
-
-  $('#accThemeGroup')?.addEventListener('click', e => {
-    const b = e.target.closest('[data-th]');
-    if (!b) return;
-    applyThemeMode(b.dataset.th);
-    renderShell();
   });
 
   $('#accTogglePwBtn')?.addEventListener('click', () => {
@@ -330,10 +306,10 @@ export function renderShell() {
 }
 
 async function bootstrap() {
-  let savedTheme = 'system';
-  try { savedTheme = localStorage.getItem('fixedit_theme') || 'system'; } catch {}
+  let savedTheme = 'light';
+  try { savedTheme = localStorage.getItem('fixedit_theme') || 'light'; } catch {}
   applyThemeMode(savedTheme);
-  mountCornerPullCord(() => cycleThemeMode());
+  mountCornerPullCord(() => toggleLightDarkTheme());
 
   document.addEventListener('click', e => {
     if (S.profileOpen && !e.target.closest('#accountWrap')) {
