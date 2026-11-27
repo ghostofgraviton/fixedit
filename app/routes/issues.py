@@ -1,6 +1,7 @@
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel
 
 from app.auth import CurrentUser, get_current_user, require_admin
 from app.db import get_db
@@ -16,6 +17,10 @@ from app.schemas import (
 from app.services import issues as issues_svc
 
 router = APIRouter(prefix="/issues", tags=["issues"])
+
+
+class SubscriptionState(BaseModel):
+    subscribed: bool
 
 
 @router.get("", response_model=list[IssueListItem])
@@ -97,7 +102,7 @@ def delete_issue(
         issues_svc.delete_issue(conn, admin, uid)
 
 
-@router.post("/{uid}/subscribe", response_model=IssueDetail)
+@router.post("/{uid}/subscribe", response_model=SubscriptionState)
 def subscribe(
     uid: int,
     user: CurrentUser = Depends(get_current_user),
@@ -106,7 +111,7 @@ def subscribe(
         return issues_svc.subscribe(conn, user, uid)
 
 
-@router.delete("/{uid}/subscribe", response_model=IssueDetail)
+@router.delete("/{uid}/subscribe", response_model=SubscriptionState)
 def unsubscribe(
     uid: int,
     user: CurrentUser = Depends(get_current_user),
@@ -119,16 +124,16 @@ def unsubscribe(
 def accept_solution(
     uid: int,
     comment_no: int,
-    admin: CurrentUser = Depends(require_admin),
+    user: CurrentUser = Depends(get_current_user),
 ):
     with get_db(write=True) as conn:
-        return issues_svc.accept_solution(conn, admin, uid, comment_no)
+        return issues_svc.accept_solution(conn, user, uid, comment_no)
 
 
 @router.delete("/{uid}/accept", response_model=IssueDetail)
 def clear_accepted_solution(
     uid: int,
-    admin: CurrentUser = Depends(require_admin),
+    user: CurrentUser = Depends(get_current_user),
 ):
     with get_db(write=True) as conn:
-        return issues_svc.accept_solution(conn, admin, uid, None)
+        return issues_svc.accept_solution(conn, user, uid, None)
